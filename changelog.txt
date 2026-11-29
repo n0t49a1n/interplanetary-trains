@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.6.1
+Date: 29. 11. 2026
+  Bugfixes:
+    - Exclude trains that cannot reach a departure portal when matching cross-surface pickups.
+    - Hold blocked cross-surface legs for retry instead of falling back to an invalid native schedule.
+
+---------------------------------------------------------------------------------------------------
 Version: 0.6.0
 Date: 29. 11. 2026
   Changes:

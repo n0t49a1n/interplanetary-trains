@@ -67,8 +67,12 @@ local function veto(_, _, _, stock, home_index, provider, requester)
       and requester.surface.index == home_index then return end
   if not (topology_for(stock) and topology_for(provider) and topology_for(requester)) then return end
   local home = game.get_surface(home_index)
-  return not home or not can_cross(stock, provider) or not can_cross(provider, requester)
-    or not can_cross(requester, {surface = home, force = stock.force})
+  if not home or not can_cross(stock, provider) or not can_cross(provider, requester)
+      or not can_cross(requester, {surface = home, force = stock.force}) then return true end
+  if stock.surface ~= provider.surface then
+    local train = stock.train
+    return not train or not Network.select_portal(stock.surface, stock, stock.force, "departure", train, true)
+  end
 end
 
 local function depot_record(train)
@@ -86,27 +90,29 @@ local function depot_on_home_surface(record, force, home)
   end
 end
 
-local function route_callback(delivery_id, direction, _, vehicle_id, train, stock, home_index, _, target)
-  if not (train and train.valid and stock and stock.valid) then return false end
+local function start_route(delivery_id, job)
+  local train = job.train
+  local stock = stock_of(train)
+  if not stock or train.manual_mode then return false, "train is unavailable or in manual mode" end
   local depot = depot_record(train)
-  if not depot or not train.group then return false end
-  if direction == "complete" then
-    if stock.surface.index == home_index then return false end
-    local home = game.get_surface(home_index)
-    if not home then return false end
-    target = depot_on_home_surface(depot, stock.force, home)
-  elseif direction ~= "pickup" and direction ~= "dropoff" then
-    return false
+  if not depot or not train.group then
+    return false, "train needs a Cybersyn 2 group with a permanent depot order"
   end
-  if not (target and target.valid and target.connected_rail) or stock.surface == target.surface then return false end
-  if not topology_for(stock) or not topology_for(target) or not can_cross(stock, target) then return false end
+  local target = job.target
+  if job.home and job.home.valid then target = depot_on_home_surface(depot, stock.force, job.home) end
+  if not (target and target.valid and target.connected_rail) then
+    return false, "destination station needs connected rails"
+  end
+  if not can_cross(stock, target) then
+    return false, "no enabled portal pair from " .. stock.surface.name .. " to " .. target.surface.name
+  end
 
   local source = Network.select_portal(stock.surface, stock, stock.force, "departure", train, true)
-  if not source then return false end
+  if not source then return false, "no departure portal reachable on " .. stock.surface.name end
   local pending = transits()
-  if pending[train.id] then return false end
+  if pending[train.id] then return false, "train already has a portal route" end
   pending[train.id] = {
-    train = train, delivery_id = delivery_id, vehicle_id = vehicle_id,
+    train = train, delivery_id = delivery_id, vehicle_id = job.vehicle_id,
     previous_group = train.group, depot = depot, interrupts = train.get_schedule().get_interrupts(),
     source = source, target = target, started = game.tick
   }
@@ -118,6 +124,27 @@ local function route_callback(delivery_id, direction, _, vehicle_id, train, stoc
       {station = target.backer_name}
     }
   }
+  return true
+end
+
+local function route_callback(delivery_id, direction, topology_id, vehicle_id, train, stock, home_index, _, target)
+  if not (train and train.valid and stock and stock.valid) then return false end
+  local home = direction == "complete" and game.get_surface(home_index) or nil
+  local target_surface = home or (target and target.valid and target.surface)
+  if not target_surface or stock.surface == target_surface then return false end
+  local ipt = storage.ipt
+  if topology_id ~= ipt.cs2_topology
+      and not (topology_for(stock) and ipt.cs2_surfaces[target_surface.index]) then return false end
+
+  local job = {train = train, vehicle_id = vehicle_id, target = target, home = home}
+  local started, why = start_route(delivery_id, job)
+  if not started then
+    -- Claim even a temporarily blocked leg so CS2 cannot insert a rail
+    -- from a different surface into the train's native schedule.
+    ipt.cs2_waiting = ipt.cs2_waiting or {}
+    ipt.cs2_waiting[delivery_id] = job
+    Logging.issue("cs2:" .. delivery_id, train, "warning", "[IPT] Delivery " .. delivery_id .. " waiting: " .. why)
+  end
   return true
 end
 
@@ -176,6 +203,21 @@ function Dispatch.finish(old_id, new_train, transit)
 end
 
 function Dispatch.check_pending()
+  local waiting = storage.ipt.cs2_waiting
+  for id, job in pairs(waiting or {}) do
+    local query = remote.call(interface, "query", {type = "deliveries", ids = {id}})
+    local delivery = query.data and query.data[1]
+    if not delivery or delivery.state ~= "plugin_handoff" then
+      waiting[id] = nil
+    elseif not job.train.valid then
+      waiting[id] = nil
+      remote.call(interface, "route_plugin_handoff", id)
+      remote.call(interface, "fail_delivery", id, "Portal train was removed")
+    elseif start_route(id, job) then
+      waiting[id] = nil
+    end
+    if not waiting[id] then Logging.clear_issue("cs2:" .. id) end
+  end
   local pending = transits()
   for id, transit in pairs(pending) do
     local train = transit.train
