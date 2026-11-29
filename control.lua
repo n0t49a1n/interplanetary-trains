@@ -142,6 +142,11 @@ local function try_transfer(e)
       Logging.issue(id,train,"warning", "[IPT] Train " .. id .. " not routed: " .. tostring(reason))
       return
     end
+    if route.waiting_for_pickup then
+      storage.ipt.cooldown[id] = game.tick + 60
+      Debug.note(id, 'PORTAL-WAIT', 'reason=pickup-occupied station=' .. route.station_name .. ' retry_ticks=60')
+      return
+    end
     if route.waiting_for_capacity then
       storage.ipt.cooldown[id] = game.tick + 60
       Debug.note(id, 'PORTAL-WAIT', 'reason=arrival-capacity target_surface=' .. route.target_surface.name .. ' retry_ticks=60')

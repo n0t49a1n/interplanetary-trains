@@ -1,5 +1,11 @@
 local Power = {cost = require("scripts.portal-mode")().megajoules * 1000000}
 
+function Power.ready(stop)
+  local buffers = storage.ipt.power_buffers
+  local buffer = buffers and buffers[stop.unit_number]
+  return buffer and buffer.valid and buffer.energy >= Power.cost
+end
+
 function Power.buffer(stop)
   local buffers = storage.ipt.power_buffers
   if not buffers then buffers = {}; storage.ipt.power_buffers = buffers end

@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.6.3
+Date: 29. 11. 2026
+  Bugfixes:
+    - Wait at the departure portal while the assigned pickup is occupied or already has a train crossing to it.
+    - Prefer free, charged portals when selecting a lane.
+
+---------------------------------------------------------------------------------------------------
 Version: 0.6.2
 Date: 29. 11. 2026
   Bugfixes:

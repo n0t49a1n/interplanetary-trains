@@ -61,6 +61,13 @@ local function can_cross(from, to)
   return from.force == to.force and (from.surface == to.surface or Network.route_capacity(from, to) > 0)
 end
 
+local function pickup_available(stop)
+  local reservations = storage.ipt.cs2_pickups
+  local reservation = reservations and reservations[stop.unit_number]
+  return not (reservation and reservation.train.valid)
+    and not stop.get_stopped_train() and stop.trains_count < stop.trains_limit
+end
+
 local function veto(_, _, _, stock, home_index, provider, requester)
   if not (stock and stock.valid and provider and provider.valid and requester and requester.valid) then return end
   if stock.surface == provider.surface and provider.surface == requester.surface
@@ -71,7 +78,8 @@ local function veto(_, _, _, stock, home_index, provider, requester)
       or not can_cross(requester, {surface = home, force = stock.force}) then return true end
   if stock.surface ~= provider.surface then
     local train = stock.train
-    return not train or not Network.select_portal(stock.surface, stock, stock.force, "departure", train, true)
+    return not pickup_available(provider) or not train
+      or not Network.select_portal(stock.surface, stock, stock.force, "departure", train, true)
   end
 end
 
@@ -169,10 +177,12 @@ function Dispatch.resolve(source, transit)
     return nil, "The Cybersyn 2 portal route lost its assigned stop."
   end
   local target = transit.target
+  local waiting_for_pickup = transit.direction == "pickup" and not pickup_available(target)
   local arrival = Network.select_portal(target.surface, target, source.force, "arrival")
   return {
     schedule_index = 2, station_name = target.backer_name, target_stop = target,
-    target_portal = arrival, target_surface = target.surface, waiting_for_capacity = not arrival
+    target_portal = arrival, target_surface = target.surface, waiting_for_capacity = not arrival,
+    waiting_for_pickup = waiting_for_pickup
   }
 end
 
@@ -196,6 +206,13 @@ function Dispatch.finish(old_id, new_train, transit)
   local vehicle = result.data and result.data[1]
   if not vehicle or vehicle.id ~= transit.vehicle_id then
     return false, "Cybersyn 2 did not attach the replacement train to the original vehicle."
+  end
+  if transit.direction == "pickup" then
+    local ipt = storage.ipt
+    ipt.cs2_pickups = ipt.cs2_pickups or {}
+    ipt.cs2_pickups[transit.target.unit_number] = {
+      train = new_train, target = transit.target, delivery_id = transit.delivery_id
+    }
   end
   if transit.direction == "complete"
       or (not transit.direction and transit.target.backer_name == transit.depot.station) then
@@ -239,6 +256,22 @@ function Dispatch.release_arrivals()
 end
 
 function Dispatch.check_pending()
+  for id, reservation in pairs(storage.ipt.cs2_pickups or {}) do
+    local train, target = reservation.train, reservation.target
+    if not train.valid or not target.valid then
+      storage.ipt.cs2_pickups[id] = nil
+    elseif train.station == target then
+      -- Factorio now counts the train at the loader.
+      storage.ipt.cs2_pickups[id] = nil
+    elseif game.tick % 60 == 0 then
+      local result = remote.call(interface, "query", {type = "deliveries", ids = {reservation.delivery_id}})
+      local delivery = result.data and result.data[1]
+      if not delivery or delivery.state == "failed" or delivery.state == "completed"
+          or delivery.state == "wait_to" or delivery.state == "to_to" or delivery.state == "at_to" then
+        storage.ipt.cs2_pickups[id] = nil
+      end
+    end
+  end
   local waiting = storage.ipt.cs2_waiting
   for id, job in pairs(waiting or {}) do
     local query = remote.call(interface, "query", {type = "deliveries", ids = {id}})

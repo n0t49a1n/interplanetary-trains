@@ -1,6 +1,7 @@
 local PortalColors = require("scripts.portal-colors")
 local Network = {}
 local Capacity = require("scripts.portal-capacity")
+local Power = require("scripts.portal-power")
 local TYPES = {
   ["ipt-departure-portal"] = "departure",
   ["ipt-arrival-portal"] = "arrival"
@@ -218,9 +219,10 @@ function Network.select_portal(surface, target, force, role, train, include_full
         and not (portal.get_control_behavior() or {}).disabled)) then
       if train and (train.station == portal or (train.has_path and train.path_end_stop == portal)) then return portal end
       local dx, dy = portal.position.x - target.position.x, portal.position.y - target.position.y
-      local priority = 2
-      if train and train.path_end_stop == portal then priority = 0
-      elseif order and order.station == portal.backer_name then priority = 1 end
+      local priority = 0
+      if include_full and not Capacity.available(portal, train) then priority = 2 end
+      if not Power.ready(portal) then priority = priority + 1 end
+      if order and order.station == portal.backer_name then priority = priority - 0.5 end
       candidates[#candidates+1] = {portal=portal, priority=priority, used=record.last_used or 0, distance=dx*dx+dy*dy}
     end
   end
