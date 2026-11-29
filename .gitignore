@@ -9,6 +9,7 @@ AGENTS.md
 # Release packages
 /interplanetery-trains_*.zip
 /cybersyn2-interplanetary-trains-plugin_*.zip
+/cybersyn2-interplanetary-trains_*.zip
 
 # Local tests and generated output
 .test-engine/

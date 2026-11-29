@@ -1,5 +1,5 @@
 local cybersyn = data.raw["mod-data"]["cybersyn2"].data
-local interface = "cybersyn2-interplanetary-trains-plugin"
+local interface = "cybersyn2-interplanetary-trains"
 cybersyn.route_plugins[interface] = {
   reachable_callback = {interface, "veto"},
   route_callback = {interface, "route"}
@@ -44,7 +44,7 @@ end
 
 local function portal_stop(name, item, map_color)
   local p = table.deepcopy(base)
-  local directory = "__cybersyn2-interplanetary-trains-plugin__/graphics/entity/" .. name .. "/"
+  local directory = "__cybersyn2-interplanetary-trains__/graphics/entity/" .. name .. "/"
   use_portal_graphics(p, directory)
   animate_body(p.animations, directory, "train-stop-bottom.png")
   animate_body(p.top_animations, directory, "train-stop-top.png")
@@ -138,7 +138,7 @@ data:extend({
   portal_recipe("ipt-arrival-portal"),
   {
     type = "technology", name = "ipt-planetary-portals",
-    icon = "__cybersyn2-interplanetary-trains-plugin__/graphics/technology/interplanetary-portals.png", icon_size = 256,
+    icon = "__cybersyn2-interplanetary-trains__/graphics/technology/interplanetary-portals.png", icon_size = 256,
     prerequisites = {"railway", portal_prerequisite},
     unit = {count = 500,
       ingredients = {
@@ -184,7 +184,7 @@ end
 -- Short-lived visual and audio cues for completed cross-surface transfers.
 data:extend({{
   type = "animation", name = "ipt-portal-activation",
-  filename = "__cybersyn2-interplanetary-trains-plugin__/graphics/effects/portal-activation.png",
+  filename = "__cybersyn2-interplanetary-trains__/graphics/effects/portal-activation.png",
   width = 192, height = 192, frame_count = 16, line_length = 4,
   animation_speed = 0.55, scale = 0.65, blend_mode = "additive"
 }})
@@ -192,7 +192,7 @@ data:extend({{
 data:extend({
   {
     type = "sound", name = "ipt-portal-transfer",
-    filename = "__cybersyn2-interplanetary-trains-plugin__/sounds/portal-activation.ogg",
+    filename = "__cybersyn2-interplanetary-trains__/sounds/portal-activation.ogg",
     volume = 0.7
   }
 })
