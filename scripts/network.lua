@@ -26,10 +26,6 @@ local function registry()
   return storage.ipt.portals
 end
 
-local function channel_for(entity)
-  return entity.surface.name
-end
-
 local function name_for(entity)
   local role=Network.role(entity)
   if role=="departure" then return "OUT ("..entity.unit_number..")" end
@@ -59,44 +55,11 @@ function Network.route_capacity(provider, requester)
   return math.min(outs, ins)
 end
 
-function Network.is_portal_order(record, surface, departure_only)
-  local name = record and record.station
-  if type(name) ~= "string" then return false end
-  if name:sub(1,6) == "IPT / " then
-    if not surface then return true end
-    local old_prefix = "IPT / "..surface.name.." / "
-    local out_prefix = "IPT / OUT / "..surface.name.." / "
-    return name:sub(1,#old_prefix)==old_prefix or name:sub(1,#out_prefix)==out_prefix
-  end
-  local role, id = name:match("^(%u+) %((%d+)%)$")
-  if role ~= "IN" and role ~= "OUT" then return false end
-  local registered = registry()[tonumber(id)]
-  local portal = registered and registered.entity
-  if not (portal and portal.valid) then
-    -- An older save may still contain our temporary order after the portal
-    -- was mined. Preserve permanent orders and any stop still using the name.
-    local waits = record.wait_conditions
-    local wait = waits and #waits == 1 and waits[1]
-    if role ~= "OUT" or not record.temporary or not wait or wait.type ~= "time"
-      or (wait.ticks ~= 1 and wait.ticks ~= 4294967295) then return false end
-    return #game.train_manager.get_train_stops{station_name=name} == 0
-  end
-  return portal and portal.valid and name_for(portal) == name
-    and (not surface or portal.surface.index == surface.index)
-    and (not departure_only or Network.is_departure(portal)) or false
-end
-
 local function record_for(entity)
   local previous = registry()[entity.unit_number]
   return {
     last_used = previous and previous.last_used,
-    defaults_initialized = true,
-    unit_number = entity.unit_number,
     entity = entity,
-    surface_index = entity.surface.index,
-    surface_name = entity.surface.name,
-    position = {x = entity.position.x, y = entity.position.y},
-    channel = channel_for(entity),
     role = Network.role(entity)
   }
 end
@@ -154,24 +117,6 @@ function Network.refresh()
     if not seen[unit_number] then portals[unit_number] = nil end
   end
 end
-function Network.get_destinations(source)
-  if not (source and source.valid and Network.is_departure(source)) then return {} end
-  local results={}
-  for id,record in pairs(registry()) do
-    local entity=record.entity
-    if id~=source.unit_number and entity and entity.valid
-      and Network.is_arrival(entity) and entity.surface.index~=source.surface.index
-      and entity.force==source.force then
-      results[#results+1]={unit_number=id, entity=entity, surface=entity.surface,
-        surface_name=entity.surface.name, position=entity.position,channel=record.channel}
-    end
-  end
-  table.sort(results,function(a,b)
-    if a.surface_name==b.surface_name then return a.unit_number<b.unit_number end
-    return a.surface_name<b.surface_name
-  end)
-  return results
-end
 function Network.count()
   local total=0
   for _,record in pairs(registry()) do
@@ -189,7 +134,6 @@ function Network.count_roles()
   end
   return r
 end
-function Network.channel_for(entity) return channel_for(entity) end
 -- Only committed assignments advance the order. Route probes and retries are read-only.
 function Network.mark_used(portal)
   local record = registry()[portal.unit_number]

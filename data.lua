@@ -17,12 +17,13 @@ local function portal_icons()
 end
 
 local base_graphics = "__base__/graphics/entity/train-stop/"
-local function use_portal_graphics(layer, directory)
+local shared_graphics = "__cybersyn2-interplanetary-trains__/graphics/entity/portal/"
+local function use_portal_graphics(layer)
   for key, value in pairs(layer) do
     if type(value) == "table" then
-      use_portal_graphics(value, directory)
+      use_portal_graphics(value)
     elseif key == "filename" and value:sub(1, #base_graphics) == base_graphics then
-      layer[key] = directory .. value:sub(#base_graphics + 1)
+      layer[key] = shared_graphics .. value:sub(#base_graphics + 1)
     end
   end
 end
@@ -45,9 +46,9 @@ end
 local function portal_stop(name, item, map_color)
   local p = table.deepcopy(base)
   local directory = "__cybersyn2-interplanetary-trains__/graphics/entity/" .. name .. "/"
-  use_portal_graphics(p, directory)
-  animate_body(p.animations, directory, "train-stop-bottom.png")
-  animate_body(p.top_animations, directory, "train-stop-top.png")
+  use_portal_graphics(p)
+  animate_body(p.animations, shared_graphics, "train-stop-bottom.png")
+  animate_body(p.top_animations, shared_graphics, "train-stop-top.png")
   for row, direction in ipairs({"north", "east", "south", "west"}) do
     data:extend({{
       type = "animation", name = name .. "-opening-" .. direction,
