@@ -176,17 +176,23 @@ function Transport.can_transfer(train, destination, source)
   return true
 end
 
-function Transport.transfer(train, destination, source, schedule_index, target_stop, search, budget)
-  local ok, reason = Transport.can_transfer(train, destination, source)
-  if not ok then return false, log_reason(reason) end
-  local departure_charge = Power.buffer(source)
-  if departure_charge.energy < Power.cost then return false, "source-power" end
-  local arrival_charge = Power.buffer(destination)
-  if arrival_charge.energy < Power.cost then return false, "arrival-power" end
+function Transport.transfer(train, destination, source, schedule_index, target_stop, search, budget, cache_mode)
+  if not cache_mode then
+    local ok, reason = Transport.can_transfer(train, destination, source)
+    if not ok then return false, log_reason(reason) end
+  elseif not (train.valid and train.speed == 0 and source.valid and destination.valid) then
+    return false, "Cache transfer requires a stationary train and valid endpoints."
+  end
+  local departure_charge = cache_mode ~= "out" and Power.buffer(source) or nil
+  if departure_charge and departure_charge.energy < Power.cost then return false, "source-power" end
+  local arrival_charge = cache_mode ~= "in" and Power.buffer(destination) or nil
+  if arrival_charge and arrival_charge.energy < Power.cost then return false, "arrival-power" end
+  if cache_mode == "out" and not Capacity.available(destination) then return false, "arrival-capacity" end
   local originals = {}
   for i, carriage in ipairs(train.carriages) do originals[i] = carriage end
   local riders, rider_error = riders_of(originals)
   if not riders then return false, rider_error end
+  if cache_mode and #riders > 0 then return false, "Occupied trains use direct portal transfers." end
   local schedule = train.schedule
   if not (schedule and schedule.records and schedule.records[schedule_index]) then
     return false, "Train schedule changed; transfer cancelled."
@@ -445,10 +451,14 @@ function Transport.transfer(train, destination, source, schedule_index, target_s
     return false, "Could not assign schedule; source retained: " .. tostring(schedule_error)
   end
 
-  placement.departure_surge = Effects.capture(originals)
-  departure_charge.energy = departure_charge.energy - Power.cost
-  arrival_charge.energy = arrival_charge.energy - Power.cost
-  Capacity.reserve_arrival(destination, created_train)
+  if departure_charge then
+    placement.departure_surge = Effects.capture(originals)
+    departure_charge.energy = departure_charge.energy - Power.cost
+  end
+  if arrival_charge then
+    arrival_charge.energy = arrival_charge.energy - Power.cost
+    Capacity.reserve_arrival(destination, created_train)
+  end
 
   -- Commit: destructive step only after destination exists and players are seated.
   -- Note: mod integrations tracking old train/entity IDs must re-discover the new train.

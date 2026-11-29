@@ -9,6 +9,7 @@ local Route = require("scripts.route")
 local Display = require('scripts.display')
 local Dispatch = require("scripts.dispatch")
 local Debug = require("scripts.debug")
+local Cache = require("scripts.train-cache")
 
 script.on_nth_tick(12, function()
   Power.update_bars()
@@ -80,6 +81,7 @@ commands.add_command("ipt-status", "Show Cybersyn2 Interplanetary Trains Plugin 
   Network.refresh()
   local status = Transport.status()
   message(e, "[IPT] Registered portals: " .. Network.count())
+  message(e, "[IPT] Cached trains: " .. Cache.count())
   message(e, "[IPT] File logging level: " .. Logging.file_level())
   message(e, "[IPT] Routing: Cybersyn 2 deliveries and manually configured schedules")
   message(e, "[IPT] Cybersyn 2 portal topology: " .. tostring(storage.ipt.cs2_topology or "inactive"))
@@ -102,13 +104,13 @@ end)
 
 -- The queue and tick budget live in save data so joining or reloading a game
 -- cannot reset the budget for one multiplayer peer. No trial entities survive a yield.
-local function queue_search(train, search)
+local function queue_search(train, search, cached)
   local ipt=storage.ipt
   if not ipt.search_queue then ipt.search_queue={first=1,last=0,by_id={}} end
   local queue=ipt.search_queue
   if queue.by_id[train.id] then return end
   queue.last=queue.last+1
-  queue[queue.last]={train=train,id=train.id,search=search}
+  queue[queue.last]={train=train,id=train.id,search=search,cache=cached}
   queue.by_id[train.id]=true
 end
 
@@ -119,15 +121,18 @@ local function try_transfer(e)
   local queue=storage.ipt.search_queue
   if queue and queue.by_id[id] then return end
   if storage.ipt.locks[id] or (storage.ipt.cooldown[id] and storage.ipt.cooldown[id] > game.tick) then return end
-  if train.manual_mode or train.speed ~= 0 then return end
-  local station = train.station
-  if not (station and station.valid and Network.is_departure(station)) then return end
-  local transit = Dispatch.transit(id)
+  local cached = e.cache
+  if (train.manual_mode and not cached) or train.speed ~= 0 then return end
+  local station = cached and cached.lane or train.station
+  if not (station and station.valid and (cached or Network.is_departure(station))) then return end
+  local transit = cached and cached.transit or Dispatch.transit(id)
   if transit and transit.started == game.tick then return end
   if not transit and Dispatch.managed(id) then return end
   storage.ipt.locks[id] = true
-  Debug.note(id,'ARRIVED-PORTAL',station.backer_name)
-  Debug.observe(train,'portal arrival',station.backer_name)
+  if not cached then
+    Debug.note(id,'ARRIVED-PORTAL',station.backer_name)
+    Debug.observe(train,'portal arrival',station.backer_name)
+  end
   local ok, err = pcall(function()
     if not transit then PortalWait.hold(train, station) end
     -- Leave later trains held for the next poll after an expensive failed search.
@@ -143,11 +148,13 @@ local function try_transfer(e)
       return
     end
     if route.waiting_for_pickup then
+      if not cached and Cache.store(train, station, transit, route) then return end
       storage.ipt.cooldown[id] = game.tick + 60
       Debug.note(id, 'PORTAL-WAIT', 'reason=pickup-occupied station=' .. route.station_name .. ' retry_ticks=60')
       return
     end
     if route.waiting_for_capacity then
+      if not cached and Cache.store(train, station, transit, route) then return end
       storage.ipt.cooldown[id] = game.tick + 60
       Debug.note(id, 'PORTAL-WAIT', 'reason=arrival-capacity target_surface=' .. route.target_surface.name .. ' retry_ticks=60')
       return
@@ -179,7 +186,7 @@ local function try_transfer(e)
       local lane=search.lanes[lane_id] or {checked=0}
       search.lanes[lane_id]=lane
       transferred, result, new_train, placement = Transport.transfer(train, route.target_portal,
-        station, route.schedule_index, route.target_stop, lane, budget)
+        station, route.schedule_index, route.target_stop, lane, budget, cached and "out" or nil)
       if result=="source-power" or result=="arrival-power" then
         excluded[lane_id]=true
         local alternate
@@ -187,6 +194,7 @@ local function try_transfer(e)
           alternate=Network.select_portal(route.target_surface,route.target_stop,station.force,"arrival",nil,false,excluded)
         end
         if not alternate then
+          if not cached and result == "arrival-power" and Cache.store(train, station, transit, route) then return end
           if not transit then PortalWait.hold(train, station) end
           storage.ipt.cooldown[id]=game.tick+60
           Debug.note(id,'PORTAL-WAIT','reason='..result..' destination='..route.target_portal.backer_name..' retry_ticks=60')
@@ -195,7 +203,7 @@ local function try_transfer(e)
         route.target_portal=alternate
       elseif result=="pending" then
         if not transit then PortalWait.hold(train, station) end
-        queue_search(train,search)
+        queue_search(train,search,cached)
         return
       else
         if transferred or not train.valid then break end
@@ -213,11 +221,12 @@ local function try_transfer(e)
     end
     Logging.profile_finish(profiler, "transfer train="..id.." attempts="..tostring(placement and placement.attempts or result))
     if transferred then
+      if cached then Cache.release(cached) end
       Logging.clear_issue(id)
       Network.mark_used(route.target_portal)
       -- On success, play a short effect at the departure and arrival portals.
       -- Errors in optional feedback must never interrupt a completed transfer.
-      pcall(Effects.trigger, station, placement.departure_surge)
+      if not cached then pcall(Effects.trigger, station, placement.departure_surge) end
       if new_train and new_train.valid then
         pcall(Effects.arrival, route.target_portal, new_train)
         Debug.link(id,new_train,route.target_surface.name)
@@ -243,6 +252,8 @@ local function try_transfer(e)
       Logging.chat("info", "[IPT] Train " .. id .. " -> " .. (new_train and new_train.id or '?') .. " transferred " .. station.surface.name .. " -> " .. route.target_surface.name
         .. " for '" .. route.station_name .. "'.")
     else
+      if train.valid and not cached and result:find("Destination validation failed", 1, true)
+          and Cache.store(train, station, transit, route) then return end
       if train.valid and not transit then PortalWait.hold(train, station) end
       -- Do not flood multiplayer chat or repeatedly clone candidate rolling
       -- stock if a portal's arrival rail geometry remains unsuitable.
@@ -270,13 +281,14 @@ script.on_nth_tick(1,function(event)
   queue.by_id[job.id]=nil
   queue.first=queue.first+1
   if queue.first>queue.last then storage.ipt.search_queue=nil end
-  if job.train.valid then try_transfer({train=job.train,search=job.search}) end
+  if job.train.valid then try_transfer({train=job.train,search=job.search,cache=job.cache}) end
 end)
 
 -- Retry stationary trains even when no new train-state event is emitted.
 script.on_nth_tick(30, function()
   Capacity.ensure_fresh()
   Dispatch.check_pending()
+  for _, cached in ipairs(Cache.jobs()) do try_transfer({train=cached.train, cache=cached}) end
   PortalWait.refresh()
   local waiting = {}
   for _, record in pairs(storage.ipt.portals or {}) do

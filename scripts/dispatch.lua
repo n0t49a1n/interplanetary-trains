@@ -1,11 +1,9 @@
 local Network = require("scripts.network")
 local Logging = require("scripts.logging")
-local Power = require("scripts.portal-power")
 local Dispatch = {}
 local interface = "cybersyn2"
 local topology_name = "Interplanetery Train Portals"
 local HOLD_TICKS = 4294967295
-local STAGING_STOP = "IPT Staging"
 
 local function transits()
   local ipt = storage.ipt
@@ -100,32 +98,8 @@ local function depot_on_home_surface(record, force, home)
   end
 end
 
-local function staging_stop(train, stock)
-  local stops = game.train_manager.get_train_stops{
-    station_name = STAGING_STOP, surface = stock.surface, force = stock.force
-  }
-  table.sort(stops, function(a, b) return a.unit_number < b.unit_number end)
-  for _, stop in ipairs(stops) do
-    if stop.trains_count < stop.trains_limit and Network.can_path_to_stop(train, stop) then return stop end
-  end
-end
-
 local function hold_order(stop)
   return {station = stop.backer_name, wait_conditions = {{type = "time", ticks = HOLD_TICKS}}}
-end
-
-local function ready_departure(train, stock, target, direction)
-  if not can_cross(stock, target) then return end
-  if direction == "pickup" then
-    if not pickup_available(target) then return end
-    for _, transit in pairs(transits()) do
-      if transit.target == target then return end
-    end
-  end
-  local arrival = Network.select_portal(target.surface, target, stock.force, "arrival")
-  if not arrival or not Power.ready(arrival) then return end
-  local source = Network.select_portal(stock.surface, stock, stock.force, "departure", train, false)
-  if source and Power.ready(source) then return source end
 end
 
 local function start_route(delivery_id, job)
@@ -142,28 +116,10 @@ local function start_route(delivery_id, job)
   if not (target and target.valid and target.connected_rail) then
     return false, "destination station needs connected rails"
   end
-  local station = train.station
-  if job.staging and job.staging.valid and job.staging.connected_rail
-      and not (station and station.backer_name == STAGING_STOP) then
-    return false, "train is approaching staging"
+  if not can_cross(stock, target) then
+    return false, "no enabled portal pair from " .. stock.surface.name .. " to " .. target.surface.name
   end
-
-  local source = ready_departure(train, stock, target, job.direction)
-  if not source then
-    if job.depot then return false, "staged until a portal route is available" end
-    local staging = staging_stop(train, stock)
-    if staging then
-      job.staging = staging
-      job.depot, job.previous_group, job.interrupts = depot, group, train.get_schedule().get_interrupts()
-      train.group = nil
-      train.schedule = {current = 1, records = {hold_order(staging)}}
-      return false, "train queued at " .. STAGING_STOP
-    end
-    if not can_cross(stock, target) then
-      return false, "no enabled portal pair from " .. stock.surface.name .. " to " .. target.surface.name
-    end
-    source = Network.select_portal(stock.surface, stock, stock.force, "departure", train, true)
-  end
+  local source = Network.select_portal(stock.surface, stock, stock.force, "departure", train, true)
   if not source then return false, "no departure portal reachable on " .. stock.surface.name end
   local pending = transits()
   if pending[train.id] then return false, "train already has a portal route" end
@@ -213,6 +169,10 @@ remote.add_interface("cybersyn2-interplanetary-trains", {
 
 function Dispatch.transit(id)
   return transits()[id]
+end
+
+function Dispatch.detach(id)
+  transits()[id] = nil
 end
 
 function Dispatch.managed(id)

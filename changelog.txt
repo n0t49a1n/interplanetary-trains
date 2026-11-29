@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.6.5
+Date: 29. 11. 2026
+  Changes:
+    - Replace player-built staging stops with an off-map train cache for blocked portal transfers.
+
+---------------------------------------------------------------------------------------------------
 Version: 0.6.4
 Date: 29. 11. 2026
   Features:

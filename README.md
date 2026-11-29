@@ -20,11 +20,11 @@ Use a depot name with a single reachable stop on the home surface.
 
 ## Multiple portals and train limits
 
-For shared staging, place ordinary train stops named `IPT Staging` on a departure surface.
-Give each stop a train limit that matches its available track spaces. The staging tracks
-need an onward rail path to the OUT portals. When a portal route is temporarily blocked,
-IPT can park a train at a reachable staging stop. It assigns an OUT once both ends have
-a free, charged portal and the assigned pickup has room.
+IPT can move an unoccupied Cybersyn 2 train into an off-map cache when its destination
+is blocked. This frees the OUT lane while retaining the rolling stock and its delivery.
+IPT charges the OUT on entry to the cache and the IN when the train lands. The cache
+has 32 lanes shared across the save. Trains with riders and trains that cannot fit in
+the cache wait on their departure tracks.
 
 Every IN and OUT portal has one slot. Placement, upgrade and periodic refresh set its limit to 1 and disable circuit control of the limit. Pickup and drop-off station limits remain player-controlled.
 
@@ -33,7 +33,7 @@ For equally used stations it chooses the nearest, then the lowest station ID. A 
 assigned an eligible OUT keeps its route. IPT checks the route to each candidate OUT and checks that the landed train can reach the exact onward stop before completing the transfer.
 
 Incoming transfers reserve a slot in the IN station's train count until every arriving carriage has
-cleared its original arrival area. If all IN stations are full, the train waits at its OUT station and
+cleared its original arrival area. If all IN stations are full, the train waits and
 retries automatically. If a selected IN track cannot fit the train, IPT tries another available IN.
 Each arrival still needs enough clear track for the complete train.
 
