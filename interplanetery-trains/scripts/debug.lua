@@ -4,8 +4,6 @@
 -- Persistent history is strictly bounded.
 local M={}
 local Logging=require("scripts.logging")
-local status_name={[0]='Depot',[1]='To provider',[2]='At provider',[3]='To requester',
- [4]='At requester',[5]='To depot',[6]='To depot (bypass)',[7]='To refueler',[8]='At refueler'}
 local function state()
  storage.ipt=storage.ipt or {}
  storage.ipt.debug=storage.ipt.debug or {links={}, history={}, last=nil, seen={}}
@@ -20,12 +18,6 @@ local function yes(e) return e and e.valid end
 local function label(e)
  if not yes(e) then return 'missing' end
  return (e.surface and e.surface.name or '?')..'/'..txt(e.backer_name or e.name)
-end
-local function remote_get(name,...)
- if not (remote and remote.interfaces and remote.interfaces.cybersyn and remote.interfaces.cybersyn[name]) then return nil,'interface absent' end
- local ok,result=pcall(remote.call,'cybersyn',name,...)
- if not ok then return nil,'remote error '..txt(result) end
- return result
 end
 local function event_level(event)
  if event:find('FAILED',1,true) then return 'error' end
@@ -82,9 +74,7 @@ function M.link(old_id,new_train,destination)
   end)
   for i=1,#ids-80 do d.links[ids[i]]=nil end
  end
- local rec,err=remote_get('get_train',id)
- push(id,'TRANSFER','old='..old_id..' new='..id..' surface='..txt(destination)
-  ..' Cybersyn_new='..(rec and ('YES status='..txt(rec.status)) or ('NO '..txt(err))),new_train)
+ push(id,'TRANSFER','old='..old_id..' new='..id..' surface='..txt(destination),new_train)
 end
 function M.follow(id)
  local d=state()
@@ -99,11 +89,6 @@ function M.follow(id)
   chain[#chain+1]=curr
  end
  return curr,chain
-end
-local function lookup(id)
- local rec=remote_get('get_train',id)
- if rec and yes(rec.entity) then return rec.entity,rec end
- return nil,rec
 end
 local function cond_string(c)
  if not c then return '?' end
@@ -122,11 +107,9 @@ local function summary(train)
  local r=sch and sch.records and sch.records[sch.current or 1]
  local stock=train.front_stock
  local surface=yes(stock) and stock.surface.name or '?'
- local rec=remote_get('get_train',train.id)
- local status=rec and (txt(rec.status)..'/'..txt(status_name[rec.status])) or 'MISSING'
  local train_state=train.state
  if defines and defines.train_state and train_state==defines.train_state.no_path then train_state='no_path' end
- return 'surface='..surface..' cy='..status..' manual='..txt(train.manual_mode)
+ return 'surface='..surface..' manual='..txt(train.manual_mode)
   ..' state='..txt(train_state)..' current='..txt(sch and sch.current)
   ..'/'..txt(sch and sch.records and #sch.records)
   ..' active='..txt(r and (r.station or (r.rail and 'rail') or 'other'))
@@ -139,16 +122,6 @@ function M.observe(train,why,extra)
   d.seen[id]=line
   push(id,'STATE',line,train)
  end
-end
-local function station_by_status(rec,status)
- if not rec then return nil end
- local id
- if status==1 or status==2 then id=rec.p_station_id
- elseif status==3 or status==4 then id=rec.r_station_id
- elseif status==0 or status==5 or status==6 then id=rec.depot_id end
- if not id then return nil end
- local v=remote_get((status==0 or status==5 or status==6) and 'get_depot' or 'get_station',id)
- return v and v.entity_stop or nil
 end
 local function portal_lines(lines,stock)
  if not yes(stock) then return end
@@ -170,20 +143,11 @@ function M.report(request_id)
  local id,chain=M.follow(request_id)
  local lines={'[IPT DEBUG] requested='..txt(request_id)..' current='..txt(id)
   ..' ID-chain='..table.concat(chain,' -> ')}
- local train,rec=lookup(id)
- if not train then
-  lines[#lines+1]='No registered Cybersyn train at current ID. This does not prove the physical train is missing.'
-  local old_train=remote_get('get_train',request_id)
-  lines[#lines+1]='Cybersyn old='..(old_train and 'registered' or 'missing')
+ local train=game.train_manager.get_train_by_id(id)
+ if not yes(train) then
+  lines[#lines+1]='No physical train found at current ID.'
  else
   lines[#lines+1]='TRAIN '..id..' '..summary(train)
-  lines[#lines+1]='Cybersyn record=YES status='..txt(rec.status)..' ('..txt(status_name[rec.status])..')'
-    ..' p_id='..txt(rec.p_station_id)..' r_id='..txt(rec.r_station_id)
-    ..' depot_id='..txt(rec.depot_id)
-    ..' transfer_flag='..txt(rec.se_is_being_teleported)
-  lines[#lines+1]='Provider='..label(station_by_status(rec,1))
-    ..' Requester='..label(station_by_status(rec,3))
-    ..' Depot='..label(station_by_status(rec,5))
   local stock=train.front_stock
   if yes(stock) then
    lines[#lines+1]='POSITION '..stock.surface.name..' ('..math.floor(stock.position.x)..','..math.floor(stock.position.y)..') '
@@ -199,10 +163,6 @@ function M.report(request_id)
    for _,name in ipairs(names) do fluids[#fluids+1]=name..'='..math.floor(contents[name]) end
   end
   lines[#lines+1]='CARGO items='..txt(items)..' fluids='..table.concat(fluids,',')
-  if rec then
-    lines[#lines+1]='CYBERSYN stuck_departure='..txt(rec.stuck_departure)
-      ..' transfer_flag='..txt(rec.se_is_being_teleported)
-  end
   local sch=train.schedule
   if sch and sch.records then
    lines[#lines+1]='SCHEDULE current='..txt(sch.current)..' total='..#sch.records

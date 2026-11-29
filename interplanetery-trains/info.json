@@ -1,0 +1,15 @@
+{
+  "name": "interplanetery-trains",
+  "version": "0.6.0",
+  "title": "Interplanetery Trains",
+  "author": "n0t49a1n",
+  "factorio_version": "2.1",
+  "contact": "https://mods.factorio.com/mod/interplanetery-trains",
+  "homepage": "https://mods.factorio.com/mod/interplanetery-trains",
+  "dependencies": [
+    "base >= 2.1.12",
+    "cybersyn2 >= 0.6.1",
+    "space-exploration >= 0.7.0"
+  ],
+  "description": "Teleport Cybersyn 2 trains between Space Exploration surfaces with powered rail portals. Keep cargo, fluids, and seated riders on board."
+}

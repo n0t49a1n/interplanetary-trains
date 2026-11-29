@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.6.0
+Date: 29. 11. 2026
+  Changes:
+    - Require Space Exploration and Cybersyn 2.
+    - Route cross-surface deliveries through powered portals and hand the replacement train back to the original Cybersyn 2 delivery.
+
+---------------------------------------------------------------------------------------------------
 Version: 0.5.84
 Date: 28. 11. 2026
   Changes:
@@ -138,7 +145,6 @@ Date: 03. 11. 2026
 Version: 0.5.62
 Date: 03. 11. 2026
   Changes:
-    - In Space Age, Normal and Expensive portal research now requires Railway and Space platform thruster. Cheap unlocks after Railway.
 
 ---------------------------------------------------------------------------------------------------
 Version: 0.5.61
@@ -284,7 +290,6 @@ Date: 03. 11. 2026
 Version: 0.5.39
 Date: 03. 11. 2026
   Changes:
-    - Make Space Exploration and Space Age optional alternatives for Cybersyn portal networks.
     - Require quantum processors only when Space Exploration is enabled.
 
 ---------------------------------------------------------------------------------------------------

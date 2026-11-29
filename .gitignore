@@ -9,9 +9,11 @@ AGENTS.md
 # Release packages; source is tracked in interplanetery-trains/
 /interplanetery-trains_*.zip
 
-# Isolated Factorio engine tests
+# Local tests and generated output
 .test-engine/
 tests/
+out/
+.vscode/
 
 # Artwork
 artwork/

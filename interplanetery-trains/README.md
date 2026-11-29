@@ -1,5 +1,7 @@
 # Interplanetery Trains
 
+Requires Factorio 2.1.12 or later, Space Exploration, and Cybersyn 2 version 0.6.1 or later.
+
 The charge bar beneath each portal changes from red at low charge through yellow at half charge to green at full charge. A full bar represents one jump. The animated opening fades from invisible at empty to fully opaque at full charge. Wire either portal with red or green circuit wire to read the Portal power signal (0-100 percent). An empty portal contributes zero, which Factorio displays as an absent signal.
 
 Connect both portal stops to their local electric grids. Each end spends one full charge per jump. At full grid power, Cheap draws 20 MW for 5 seconds (100 MJ), Normal draws 30 MW for 10 seconds (300 MJ), and Expensive draws 100 MW for 10 seconds (1 GJ). Normal is the startup default. Expensive doubles each portal recipe ingredient.
@@ -7,17 +9,18 @@ Connect both portal stops to their local electric grids. Each end spends one ful
 ## Setup between two planets
 
 1. Place an OUT and an IN portal on each planet, with connected rails.
-2. Set up a Cybersyn provider on the source planet and a requester on the destination planet.
-3. Configure the Cybersyn depot and delivery conditions as usual.
+2. Set up a Cybersyn 2 provider on the source planet and a requester on the destination planet.
+3. Add the train to a Cybersyn 2 train group with a single depot stop on its home surface.
 4. Provide straight arrival track with enough clear space for the entire train and an onward route to its destination. Departure and arrival portals may face different compass directions; the train rotates to match the arrival portal, including east-to-north transfers.
 
-IPT routes the assigned train through the departure and arrival portals to its provider and requester,
-then back to the depot assigned by Cybersyn. Station names and routes use the surfaces in your save.
-Arrival layouts must match the train's heading; rotated or mirrored arrivals are not supported.
+IPT assigns surfaces with both connected portal roles to the Interplanetery Train Portals
+topology. Leave the train group and stops on their default topology to use this automatic
+assignment. IPT routes cross-surface delivery legs and returns trains to their home surface.
+Use a depot name with a single reachable stop on the home surface.
 
 ## Multiple portals and train limits
 
-Every IN and OUT portal has one slot. Placement, upgrade and periodic refresh set its limit to 1 and disable circuit control of the limit. Pickup and drop-off station limits remain player-controlled. On Cybersyn delivery status changes, IPT warns if either station limit exceeds the smaller of the enabled, rail-connected OUT and IN counts on the two surfaces. This count includes occupied portals and does not measure track connectivity between stations.
+Every IN and OUT portal has one slot. Placement, upgrade and periodic refresh set its limit to 1 and disable circuit control of the limit. Pickup and drop-off station limits remain player-controlled.
 
 When several OUT or IN portals have room, IPT prefers the one least recently used for that role.
 For equally used stations it chooses the nearest, then the lowest station ID. A train already
@@ -44,6 +47,4 @@ Debug includes train surfaces, coordinates, current stations, and the reasons a 
 Diagnostic commands still reply directly when you run them,
 even with automatic chat messages turned off.
 
-At Debug file level, timing summaries cover initialization, repair batches, surface synchronization,
-transfers (including placement attempts), and accumulated file/chat output costs. Fleet maintenance
-runs in six batches per second; these measurements never affect routing or scheduling decisions.
+At Debug file level, the log includes transfer timing and placement attempts.

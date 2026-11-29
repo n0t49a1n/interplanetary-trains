@@ -1,5 +1,3 @@
-local Recovery = require("scripts.orphan-recovery")
-local Maintenance = require("scripts.maintenance")
 local Logging = require("scripts.logging")
 local Capacity = require("scripts.portal-capacity")
 local PortalWait = require("scripts.portal-wait")
@@ -9,12 +7,10 @@ local Network = require("scripts.network")
 local Transport = require("scripts.transport")
 local Route = require("scripts.route")
 local Display = require('scripts.display')
-local Cybersyn = require("scripts.cybersyn")
 local Dispatch = require("scripts.dispatch")
 local Debug = require("scripts.debug")
 
 script.on_nth_tick(12, function()
-  Recovery.check()
   Power.update_bars()
 end)
 
@@ -45,41 +41,19 @@ local function init()
   storage.ipt.buffer_cost = Power.cost
   storage.ipt.locks = storage.ipt.locks or {}
   storage.ipt.cooldown = storage.ipt.cooldown or {}
-  if Dispatch.present() then Dispatch.sync() end
+  Dispatch.sync()
   Logging.profile_finish(profiler, "network initialization")
 end
--- Cybersyn custom event IDs must be obtained during a Factorio lifecycle event,
--- never at control.lua top level (remote.call is forbidden there).
-local function subscribe_cybersyn()
-  if remote.interfaces.cybersyn and remote.interfaces.cybersyn.get_on_train_removed then
-    script.on_event(remote.call("cybersyn","get_on_train_removed"),Recovery.removed)
-  end
-  if Dispatch.present() and remote.interfaces.cybersyn.get_on_train_status_changed then
-    local ok, event_id = pcall(remote.call, 'cybersyn', 'get_on_train_status_changed')
-    if ok and type(event_id) == 'number' then
-      script.on_event(event_id, Dispatch.on_status)
-    elseif not ok then
-      Logging.file("error", '[IPT] Could not subscribe to Cybersyn status: ' .. tostring(event_id))
-    end
-  end
-end
-script.on_init(function()
-  subscribe_cybersyn()
-  init()
-end)
+script.on_init(init)
 script.on_configuration_changed(function()
-  subscribe_cybersyn()
   init()
-  -- Release source trains held by arrival animations in older saves.
   for _, job in pairs(storage.ipt.arrival_previews or {}) do
-    if job.train.valid and storage.ipt.cooldown[job.train.id]==job.ready then
-      storage.ipt.cooldown[job.train.id]=nil
+    if job.train.valid and storage.ipt.cooldown[job.train.id] == job.ready then
+      storage.ipt.cooldown[job.train.id] = nil
     end
   end
-  storage.ipt.arrival_previews=nil
+  storage.ipt.arrival_previews = nil
 end)
--- on_load may register handlers, but must not read/write persistent storage.
-script.on_load(subscribe_cybersyn)
 script.on_event({defines.events.on_built_entity, defines.events.on_robot_built_entity,
   defines.events.script_raised_built, defines.events.script_raised_revive}, function(e)
   register_entity(e.created_entity or e.entity)
@@ -95,51 +69,11 @@ script.on_event(defines.events.on_entity_cloned, function(e)
   else register_entity(e.destination) end
 end)
 
--- Status events still repair immediately; periodic reconciliation is spread over a second.
-script.on_nth_tick(10, function()
-  if not Dispatch.present() then return end
-  local profiler = Logging.profile_start()
-  if game.tick % 60 == 0 then
-    local ok, tracked = pcall(remote.call, 'cybersyn', 'read_global', 'trains')
-    Maintenance.start(ok and type(tracked)=='table' and tracked or {})
-  end
-  local processed = Maintenance.step(function(id, train)
-    local routed,success,why=pcall(Dispatch.repair_stage,train)
-    if routed and why==Dispatch.skipped then return end
-    if not routed then
-      Logging.file("error", '[IPT] Cybersyn route reconcile error: '..tostring(success))
-      Debug.note(id,'REPAIR-FAILED',tostring(success))
-    elseif not success then
-      Debug.note(id,'REPAIR-FAILED',tostring(why))
-    end
-    Debug.observe(train, 'reconcile', (routed and tostring(why) or tostring(success)))
-  end)
-  Logging.profile_finish(profiler, 'repair batch trains='..processed)
-end)
-
 script.on_nth_tick(600, function()
   Logging.report_costs()
   Logging.prune_issues()
-  for id, record in pairs(storage.ipt.routed_entities or {}) do
-    if not record.entity.valid then storage.ipt.routed_entities[id]=nil end
-  end
   Network.refresh()
-  if Dispatch.present() then
-    local profiler = Logging.profile_start()
-    local ok,err=pcall(Dispatch.sync)
-    Logging.profile_finish(profiler, "surface sync links="..tostring(storage.ipt.cybersyn_links))
-    if not ok then Logging.file("error", '[IPT] Cybersyn connection sync failed: '..tostring(err)) end
-  end
-end)
-
-
-commands.add_command("ipt-recover", "Return empty manual trains with abandoned portal deliveries to reachable Cybersyn depots.", function(e)
-  local player = e.player_index and game.get_player(e.player_index)
-  local count = 0
-  for _, train in pairs(game.train_manager.get_trains(player and {force=player.force} or {})) do
-    if Recovery.try(train) then count = count + 1 end
-  end
-  message(e,"[IPT] Returned "..count.." empty stranded portal train(s) to depot.")
+  Dispatch.sync()
 end)
 
 commands.add_command("ipt-status", "Show Interplanetery Trains status.", function(e)
@@ -147,10 +81,8 @@ commands.add_command("ipt-status", "Show Interplanetery Trains status.", functio
   local status = Transport.status()
   message(e, "[IPT] Registered portals: " .. Network.count())
   message(e, "[IPT] File logging level: " .. Logging.file_level())
-  message(e, "[IPT] Routing: Cybersyn automatic dispatch + normal scheduled trains")
-  message(e, "[IPT] Cybersyn portal connections: "..(storage.ipt.cybersyn_links or 0).."; dispatched routes patched: "..(storage.ipt.cybersyn_routed or 0))
-  message(e, "[IPT] Cybersyn: " .. (Cybersyn.present() and "detected" or "not installed")
-    .. "; train-ID transfer always enabled")
+  message(e, "[IPT] Routing: Cybersyn 2 deliveries and manually configured schedules")
+  message(e, "[IPT] Cybersyn 2 portal topology: " .. tostring(storage.ipt.cs2_topology or "inactive"))
   message(e, "[IPT] Transfer: " .. status.backend .. " (" .. status.message .. ")")
 end)
 
@@ -165,7 +97,6 @@ commands.add_command("ipt-test", "Check IPT portals and transfer readiness.", fu
   message(e, '[IPT TEST] Portals: '..count..' OUT='..roles.departure..' IN='..roles.arrival..'; surfaces: '..table.concat(surfaces, ', '))
   if #surfaces >= 2 then message(e, "[IPT TEST] PASS: multiple surfaces registered.")
   else message(e, "[IPT TEST] Need portal stops on at least two surfaces.") end
-  message(e, "[IPT TEST] Cybersyn connected surface pairs: "..(storage.ipt.cybersyn_links or 0))
   message(e, "[IPT TEST] Transfers require matching, clear rail layouts at both portals.")
 end)
 
@@ -191,43 +122,22 @@ local function try_transfer(e)
   if train.manual_mode or train.speed ~= 0 then return end
   local station = train.station
   if not (station and station.valid and Network.is_departure(station)) then return end
-  if Dispatch.local_delivery(id) then return end
+  local transit = Dispatch.transit(id)
+  if transit and transit.started == game.tick then return end
+  if not transit and Dispatch.managed(id) then return end
   storage.ipt.locks[id] = true
   Debug.note(id,'ARRIVED-PORTAL',station.backer_name)
   Debug.observe(train,'portal arrival',station.backer_name)
   local ok, err = pcall(function()
-    PortalWait.hold(train, station)
+    if not transit then PortalWait.hold(train, station) end
     -- Leave later trains held for the next poll after an expensive failed search.
     if storage.ipt.last_failed_placement_tick == game.tick then return end
-    local route = Dispatch.resolve_at_portal(train,station)
-    local reason
-    if not route and Cybersyn.managed(id) then
-      local cy_details=Dispatch.describe(id)
-      Debug.note(id,'ROUTE-UNREADY','Cybersyn managed but resolve_at_portal returned nil; '..tostring(cy_details))
-      -- A completed loading leg can still be STATUS_P on a short local
-      -- portal path. Complete its Cybersyn provider bookkeeping here;
-      -- do not demand any minimum track/portal distance.
-      local advanced,detail
-      if Dispatch.present() then
-        advanced,detail=Dispatch.complete_requester_departure(train,station)
-      end
-      if not advanced then
-        advanced,detail=Dispatch.complete_provider_departure(train,station)
-      end
-      if advanced then
-        Debug.note(id,'CYBERSYN-HANDOFF-SUCCESS',tostring(detail))
-        route=Dispatch.resolve_at_portal(train,station)
-        if not route then
-          Debug.note(id,'ROUTE-FAILED','Cybersyn handoff succeeded but destination route missing')
-          Logging.chat("error", '[IPT] Train '..id..' Cybersyn handoff succeeded, but no destination portal was resolved.')
-          return
-        end
-      else
-        Logging.issue(id,train,"warning", '[IPT] Train '..id..' transfer withheld: '..tostring(detail)..'.')
-        return
-      end
+    local route, reason
+    if transit then
+      route, reason = Dispatch.resolve(station, transit)
+    else
+      route, reason = Route.resolve(train, station)
     end
-    if not route then route, reason = Route.resolve(train, station) end
     if not route then
       Logging.issue(id,train,"warning", "[IPT] Train " .. id .. " not routed: " .. tostring(reason))
       return
@@ -238,7 +148,7 @@ local function try_transfer(e)
       return
     end
     Debug.note(id,'ROUTE-SELECTED', 'source='..station.backer_name..' destination='..route.target_portal.backer_name
-      ..' status='..tostring(route.expected_status)..' next='..tostring(route.station_name))
+      ..' next='..tostring(route.station_name))
     local transferred, result, new_train, placement
     local search=e.search
     local target_id=route.target_stop and route.target_stop.unit_number
@@ -272,14 +182,14 @@ local function try_transfer(e)
           alternate=Network.select_portal(route.target_surface,route.target_stop,station.force,"arrival",nil,false,excluded)
         end
         if not alternate then
-          PortalWait.hold(train,station)
+          if not transit then PortalWait.hold(train, station) end
           storage.ipt.cooldown[id]=game.tick+60
           Debug.note(id,'PORTAL-WAIT','reason='..result..' destination='..route.target_portal.backer_name..' retry_ticks=60')
           return
         end
         route.target_portal=alternate
       elseif result=="pending" then
-        PortalWait.hold(train,station)
+        if not transit then PortalWait.hold(train, station) end
         queue_search(train,search)
         return
       else
@@ -312,8 +222,8 @@ local function try_transfer(e)
         end
         storage.ipt.cooldown[new_train.id] = game.tick + 180
         local cleaned,repaired,why
-        if route.expected_status then
-          cleaned,repaired,why=pcall(Dispatch.after_transfer,new_train,route)
+        if transit then
+          cleaned,repaired,why=pcall(Dispatch.finish,id,new_train,transit)
         else
           cleaned,repaired=pcall(function() new_train.manual_mode=false; return true end)
         end
@@ -328,7 +238,7 @@ local function try_transfer(e)
       Logging.chat("info", "[IPT] Train " .. id .. " -> " .. (new_train and new_train.id or '?') .. " transferred " .. station.surface.name .. " -> " .. route.target_surface.name
         .. " for '" .. route.station_name .. "'.")
     else
-      if train.valid then PortalWait.hold(train, station) end
+      if train.valid and not transit then PortalWait.hold(train, station) end
       -- Do not flood multiplayer chat or repeatedly clone candidate rolling
       -- stock if a portal's arrival rail geometry remains unsuitable.
       if result:find("Destination validation failed", 1, true) then
@@ -344,14 +254,7 @@ local function try_transfer(e)
     Logging.chat("error", "[IPT] Transfer error for train " .. id .. ": " .. tostring(err))
   end
 end
-script.on_event(defines.events.on_train_changed_state, function(event)
-  local train=event.train
-  if defines.train_state and train.valid and train.state==defines.train_state.no_path
-    and Debug.verbose() and Cybersyn.managed(train.id) then
-    Debug.observe(train,'entered no_path')
-  end
-  try_transfer(event)
-end)
+script.on_event(defines.events.on_train_changed_state, try_transfer)
 script.on_nth_tick(1,function(event)
   Effects.update(event.tick)
   local queue=storage.ipt.search_queue
@@ -367,6 +270,7 @@ end)
 -- Retry stationary trains even when no new train-state event is emitted.
 script.on_nth_tick(30, function()
   Capacity.ensure_fresh()
+  Dispatch.check_pending()
   PortalWait.refresh()
   local waiting = {}
   for _, record in pairs(storage.ipt.portals or {}) do

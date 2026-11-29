@@ -7,7 +7,6 @@ local PortalWait = require("scripts.portal-wait")
 local Power = require("scripts.portal-power")
 local Transport = {}
 local Capacity = require("scripts.portal-capacity")
-local Cybersyn = require("scripts.cybersyn")
 local Network = require('scripts.network')
 
 -- Factorio control stage does not provide table.deepcopy (a data-stage helper).
@@ -424,13 +423,6 @@ function Transport.transfer(train, destination, source, schedule_index, target_s
       "; last error: "..tostring(last_failure or "unknown")
   end
 
-  -- Prepare the permanent Cybersyn train-ID transfer bridge.
-  local bridge, bridge_error = Cybersyn.prepare(train.id)
-  if not bridge then
-    dispose(clones)
-    return false, bridge_error
-  end
-
   -- Rider move is reversible while the original train still exists.
   local moved, move_error = transfer_riders(riders, clones)
   if not moved then
@@ -453,15 +445,6 @@ function Transport.transfer(train, destination, source, schedule_index, target_s
     return false, "Could not assign schedule; source retained: " .. tostring(schedule_error)
   end
 
-  -- Guard Cybersyn's ID before destroying rolling stock. If we cannot guard it,
-  -- roll back without touching the source train.
-  local guarded, guard_error = Cybersyn.start(bridge)
-  if not guarded then
-    restore_riders(riders)
-    dispose(clones)
-    return false, "Cybersyn guard failed; source retained: " .. tostring(guard_error)
-  end
-
   placement.departure_surge = Effects.capture(originals)
   departure_charge.energy = departure_charge.energy - Power.cost
   arrival_charge.energy = arrival_charge.energy - Power.cost
@@ -473,17 +456,7 @@ function Transport.transfer(train, destination, source, schedule_index, target_s
     if carriage.valid then carriage.destroy{raise_destroy = true} end
   end
   if created_train and created_train.valid then
-    local migrated, migration_error = Cybersyn.finish(bridge, created_train)
-    if not migrated then
-      -- Source has already been removed; preserve the destination train and halt
-      -- automation rather than run a delivery Cybersyn cannot safely track.
-      created_train.manual_mode = true
-      return false, "Train moved but Cybersyn state needs repair; destination train "
-        .. created_train.id .. " left in MANUAL mode: " .. tostring(migration_error)
-    end
-    -- Keep destination train in MANUAL until control.lua has restored
-    -- its precise Cybersyn target. Enabling auto here lets Factorio skip
-    -- the provider (L) before the destination-stage repair can run.
+    -- The caller restores dispatch ownership before the train leaves.
     return true, "Transferred to " .. target.name, created_train, placement
   end
   return false, "Original removed but destination train was invalidated by another mod."

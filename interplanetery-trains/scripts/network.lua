@@ -214,7 +214,8 @@ function Network.select_portal(surface, target, force, role, train, include_full
     if portal and portal.valid and not (excluded and excluded[portal.unit_number]) and portal.surface.index == surface.index
       and portal.force == force and Network.role(portal) == role
       and portal.connected_rail and portal.connected_rail.valid
-      and (include_full or Capacity.available(portal, train)) then
+      and (Capacity.available(portal, train) or (include_full and portal.trains_limit > 0
+        and not (portal.get_control_behavior() or {}).disabled)) then
       if train and (train.station == portal or (train.has_path and train.path_end_stop == portal)) then return portal end
       local dx, dy = portal.position.x - target.position.x, portal.position.y - target.position.y
       local priority = 2
