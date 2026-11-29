@@ -112,7 +112,7 @@ local function start_route(delivery_id, job)
   local pending = transits()
   if pending[train.id] then return false, "train already has a portal route" end
   pending[train.id] = {
-    train = train, delivery_id = delivery_id, vehicle_id = job.vehicle_id,
+    train = train, delivery_id = delivery_id, vehicle_id = job.vehicle_id, direction = job.direction,
     previous_group = train.group, depot = depot, interrupts = train.get_schedule().get_interrupts(),
     source = source, target = target, started = game.tick
   }
@@ -136,7 +136,7 @@ local function route_callback(delivery_id, direction, topology_id, vehicle_id, t
   if topology_id ~= ipt.cs2_topology
       and not (topology_for(stock) and ipt.cs2_surfaces[target_surface.index]) then return false end
 
-  local job = {train = train, vehicle_id = vehicle_id, target = target, home = home}
+  local job = {train = train, vehicle_id = vehicle_id, direction = direction, target = target, home = home}
   local started, why = start_route(delivery_id, job)
   if not started then
     -- Claim even a temporarily blocked leg so CS2 cannot insert a rail
@@ -192,14 +192,50 @@ function Dispatch.finish(old_id, new_train, transit)
   restore_group(new_train, transit)
   local err = remote.call(interface, "route_plugin_handoff", transit.delivery_id, new_train)
   if err then return false, err.message or err.code end
-  new_train.manual_mode = false
   local result = remote.call(interface, "query", {type = "vehicles", luatrain_ids = {new_train.id}})
   local vehicle = result.data and result.data[1]
   if not vehicle or vehicle.id ~= transit.vehicle_id then
     return false, "Cybersyn 2 did not attach the replacement train to the original vehicle."
   end
+  if transit.direction == "complete"
+      or (not transit.direction and transit.target.backer_name == transit.depot.station) then
+    new_train.manual_mode = false
+  else
+    local ipt = storage.ipt
+    ipt.cs2_arriving = ipt.cs2_arriving or {}
+    ipt.cs2_arriving[new_train.id] = {
+      train = new_train, target = transit.target, delivery_id = transit.delivery_id
+    }
+  end
   Network.mark_used(transit.source)
   return true
+end
+
+function Dispatch.release_arrivals()
+  local arriving = storage.ipt.cs2_arriving
+  if not arriving then return end
+  for id, arrival in pairs(arriving) do
+    local train, target = arrival.train, arrival.target
+    if not train.valid or not train.manual_mode then
+      arriving[id] = nil
+    else
+      local schedule = train.get_schedule()
+      local record = schedule.get_record({schedule_index = schedule.current})
+      if target.valid and record and record.temporary
+          and ((record.rail and record.rail == target.connected_rail) or record.station == target.backer_name) then
+        arriving[id] = nil
+        train.manual_mode = false
+      elseif game.tick % 60 == 0 then
+        local result = remote.call(interface, "query", {type = "deliveries", ids = {arrival.delivery_id}})
+        local delivery = result.data and result.data[1]
+        if not delivery or delivery.state == "failed" or delivery.state == "completed" then
+          arriving[id] = nil
+          Logging.issue(id, train, "warning", "[IPT] Train " .. id .. " held at arrival after its Cybersyn 2 delivery ended.")
+        end
+      end
+    end
+  end
+  if not next(arriving) then storage.ipt.cs2_arriving = nil end
 end
 
 function Dispatch.check_pending()

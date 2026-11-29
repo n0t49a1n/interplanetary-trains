@@ -257,6 +257,7 @@ end
 script.on_event(defines.events.on_train_changed_state, try_transfer)
 script.on_nth_tick(1,function(event)
   Effects.update(event.tick)
+  Dispatch.release_arrivals()
   local queue=storage.ipt.search_queue
   if not queue then return end
   local job=queue[queue.first]
