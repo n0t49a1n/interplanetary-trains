@@ -1,7 +1,7 @@
 {
   "name": "cybersyn2-interplanetary-trains",
-  "version": "0.6.8",
-  "title": "Cybersyn2 Interplanetary Trains Plugin",
+  "version": "0.6.9",
+  "title": "Cybersyn 2 - Interplanetary Trains Plugin",
   "author": "n0t49a1n",
   "factorio_version": "2.1",
   "dependencies": [
