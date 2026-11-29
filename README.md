@@ -1,6 +1,8 @@
-# Cybersyn 2 - Interplanetary Trains Plugin
+# Interplanetary Trains
 
-Requires Factorio 2.1.12 or later, Space Exploration, and Cybersyn 2 version 0.6.1 or later.
+Requires Factorio 2.1.12 or later and Cybersyn 2 version 0.6.1 or later. Space Age and
+Space Exploration 0.7.0 or later are optional. With neither enabled, portals can
+connect surfaces added by a scenario or another mod.
 
 The charge bar beneath each portal changes from red at low charge through yellow at half charge to green at full charge. A full bar represents one jump. The animated opening fades from invisible at empty to fully opaque at full charge. Wire either portal with red or green circuit wire to read the Portal power signal (0-100 percent). An empty portal contributes zero, which Factorio displays as an absent signal.
 

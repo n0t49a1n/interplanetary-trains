@@ -1,13 +1,14 @@
 {
   "name": "cybersyn2-interplanetary-trains",
-  "version": "0.6.9",
-  "title": "Cybersyn 2 - Interplanetary Trains Plugin",
+  "version": "0.6.10",
+  "title": "Interplanetary Trains",
   "author": "n0t49a1n",
   "factorio_version": "2.1",
   "dependencies": [
     "base >= 2.1.12",
     "cybersyn2 >= 0.6.1",
-    "space-exploration >= 0.7.0"
+    "? space-age",
+    "? space-exploration >= 0.7.0"
   ],
-  "description": "Teleport Cybersyn 2 trains between Space Exploration surfaces with powered rail portals. Keep cargo, fluids, and seated riders on board."
+  "description": "Teleport Cybersyn 2 trains between surfaces with powered rail portals. Keep cargo, fluids, and seated riders on board. Supports Space Age and Space Exploration."
 }

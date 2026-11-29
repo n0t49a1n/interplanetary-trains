@@ -9,7 +9,12 @@ table.insert(cybersyn.vehicle_topology_plugins, {interface, "vehicle_topology"})
 
 local PortalColors = require("scripts.portal-colors")
 local mode = require("scripts.portal-mode")()
-local portal_prerequisite = "se-teleportation"
+local portal_prerequisite = "space-science-pack"
+if mods["space-exploration"] then
+  portal_prerequisite = "se-teleportation"
+elseif mods["space-age"] then
+  portal_prerequisite = "space-platform-thruster"
+end
 local base = data.raw["train-stop"]["train-stop"]
 
 local function portal_icons()
@@ -131,9 +136,11 @@ end
 local function portal_recipe(name)
   local ingredients = {
     {type = "item", name = "processing-unit", amount = 50},
-    {type = "item", name = "train-stop", amount = 1},
-    {type = "item", name = "se-quantum-processor", amount = 5}
+    {type = "item", name = "train-stop", amount = 1}
   }
+  if mods["space-exploration"] then
+    ingredients[#ingredients + 1] = {type = "item", name = "se-quantum-processor", amount = 5}
+  end
   if mode.name == "expensive" then
     for _, ingredient in ipairs(ingredients) do ingredient.amount = ingredient.amount * 2 end
   end

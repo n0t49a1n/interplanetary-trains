@@ -1,4 +1,11 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.6.10
+Date: 29. 11. 2026
+  Changes:
+    - Set the display name to Interplanetary Trains.
+    - Support Space Age and Space Exploration as optional dependencies.
+
+---------------------------------------------------------------------------------------------------
 Version: 0.6.9
 Date: 29. 11. 2026
   Changes:
