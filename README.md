@@ -20,6 +20,12 @@ Use a depot name with a single reachable stop on the home surface.
 
 ## Multiple portals and train limits
 
+For shared staging, place ordinary train stops named `IPT Staging` on a departure surface.
+Give each stop a train limit that matches its available track spaces. The staging tracks
+need an onward rail path to the OUT portals. When a portal route is temporarily blocked,
+IPT can park a train at a reachable staging stop. It assigns an OUT once both ends have
+a free, charged portal and the assigned pickup has room.
+
 Every IN and OUT portal has one slot. Placement, upgrade and periodic refresh set its limit to 1 and disable circuit control of the limit. Pickup and drop-off station limits remain player-controlled.
 
 When several OUT or IN portals have room, IPT prefers the one least recently used for that role.

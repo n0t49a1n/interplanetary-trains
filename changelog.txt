@@ -1,4 +1,10 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.6.4
+Date: 29. 11. 2026
+  Features:
+    - Let cross-surface trains wait at optional shared IPT Staging stops before assigning a portal.
+
+---------------------------------------------------------------------------------------------------
 Version: 0.6.3
 Date: 29. 11. 2026
   Bugfixes:
