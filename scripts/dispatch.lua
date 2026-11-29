@@ -169,7 +169,7 @@ local function route_callback(delivery_id, direction, topology_id, vehicle_id, t
   return true
 end
 
-remote.add_interface("cybersyn2-interplanetary-trains", {
+remote.add_interface("interplanetary-trains", {
   route = route_callback,
   veto = veto,
   node_topology = function(_, stop) return topology_for(stop) end,
