@@ -205,8 +205,40 @@ local function restore_group(train, transit)
   end
 end
 
+local function ensure_depot_proxy(surface, force, depot_name)
+  if #game.train_manager.get_train_stops{station_name = depot_name, surface = surface, force = force} > 0 then return end
+  local ipt = storage.ipt
+  ipt.depot_proxies = ipt.depot_proxies or {}
+  local proxies = ipt.depot_proxies[surface.index] or {}
+  ipt.depot_proxies[surface.index] = proxies
+  local proxy_force = game.forces["ipt-depot-proxy"]
+  if not proxy_force then
+    local created, result = pcall(game.create_force, "ipt-depot-proxy")
+    if not created or not result then return end
+    proxy_force = result
+  end
+  if not force.get_friend(proxy_force) then
+    force.set_friend(proxy_force, true)
+    proxy_force.set_friend(force, true)
+  end
+  local proxy = proxies[depot_name]
+  if proxy and proxy.valid then return end
+  proxy = surface.create_entity{name = "ipt-depot-proxy", position = {0, 0}, force = proxy_force}
+  if not proxy then return end
+  proxy.backer_name = depot_name
+  proxy.trains_limit = 0
+  proxy.destructible = false
+  proxies[depot_name] = proxy
+end
+
 function Dispatch.finish(old_id, new_train, transit)
   transits()[old_id] = nil
+  if transit.direction ~= "complete" then
+    -- Factorio can advance to the home depot between provider departure and
+    -- CS2 assigning an OUT. A zero-limit placeholder advertises that wait
+    -- without becoming a routable stop or changing a real depot's limit.
+    ensure_depot_proxy(transit.target.surface, transit.target.force, transit.depot.station)
+  end
   restore_group(new_train, transit)
   local err = remote.call(interface, "route_plugin_handoff", transit.delivery_id, new_train)
   if err then return false, err.message or err.code end

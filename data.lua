@@ -71,6 +71,21 @@ local function portal_stop(name, item, map_color)
 end
 
 local empty = {filename="__core__/graphics/empty.png", width=1, height=1}
+local invisible = {north=empty, east=empty, south=empty, west=empty}
+local depot_proxy = table.deepcopy(base)
+depot_proxy.name = "ipt-depot-proxy"
+depot_proxy.flags = {"not-on-map", "not-blueprintable", "not-deconstructable", "not-selectable-in-game", "hide-alt-info"}
+depot_proxy.hidden = true
+depot_proxy.selectable_in_game = false
+depot_proxy.collision_mask = {layers = {}}
+depot_proxy.minable = nil
+depot_proxy.animations = invisible
+depot_proxy.top_animations = invisible
+depot_proxy.rail_overlay_animations = nil
+depot_proxy.light1 = nil
+depot_proxy.light2 = nil
+data:extend({depot_proxy})
+
 local circuit_point = {wire={red={0,0},green={0,0}}, shadow={red={0,0},green={0,0}}}
 data:extend({
   {

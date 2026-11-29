@@ -22,7 +22,8 @@ function Route.resolve(train, source_portal)
   local found = {}
   for _, surface in pairs(game.surfaces) do
     for _, stop in pairs(surface.find_entities_filtered{type = "train-stop"}) do
-      if stop.valid and stop.backer_name == record.station and stop.surface.index ~= source_portal.surface.index then
+      if stop.valid and stop.name ~= "ipt-depot-proxy" and stop.backer_name == record.station
+          and stop.surface.index ~= source_portal.surface.index then
         found[#found + 1] = stop
       end
     end
