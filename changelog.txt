@@ -2,7 +2,7 @@
 Version: 0.6.11
 Date: 29. 11. 2026
   Changes:
-    - Use interplanetary-trains as the internal mod ID and release package name.
+    - Use interplanetery-trains as the internal mod ID and release package name.
 
 ---------------------------------------------------------------------------------------------------
 Version: 0.6.10

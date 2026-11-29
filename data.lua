@@ -1,5 +1,5 @@
 local cybersyn = data.raw["mod-data"]["cybersyn2"].data
-local interface = "interplanetary-trains"
+local interface = "interplanetery-trains"
 cybersyn.route_plugins[interface] = {
   reachable_callback = {interface, "veto"},
   route_callback = {interface, "route"}
@@ -22,7 +22,7 @@ local function portal_icons()
 end
 
 local base_graphics = "__base__/graphics/entity/train-stop/"
-local shared_graphics = "__interplanetary-trains__/graphics/entity/portal/"
+local shared_graphics = "__interplanetery-trains__/graphics/entity/portal/"
 local function use_portal_graphics(layer)
   for key, value in pairs(layer) do
     if type(value) == "table" then
@@ -50,7 +50,7 @@ end
 
 local function portal_stop(name, item, map_color)
   local p = table.deepcopy(base)
-  local directory = "__interplanetary-trains__/graphics/entity/" .. name .. "/"
+  local directory = "__interplanetery-trains__/graphics/entity/" .. name .. "/"
   use_portal_graphics(p)
   animate_body(p.animations, shared_graphics, "train-stop-bottom.png")
   animate_body(p.top_animations, shared_graphics, "train-stop-top.png")
@@ -161,7 +161,7 @@ data:extend({
   portal_recipe("ipt-arrival-portal"),
   {
     type = "technology", name = "ipt-planetary-portals",
-    icon = "__interplanetary-trains__/graphics/technology/interplanetary-portals.png", icon_size = 256,
+    icon = "__interplanetery-trains__/graphics/technology/interplanetary-portals.png", icon_size = 256,
     prerequisites = {"railway", portal_prerequisite},
     unit = {count = 500,
       ingredients = {
@@ -207,7 +207,7 @@ end
 -- Short-lived visual and audio cues for completed cross-surface transfers.
 data:extend({{
   type = "animation", name = "ipt-portal-activation",
-  filename = "__interplanetary-trains__/graphics/effects/portal-activation.png",
+  filename = "__interplanetery-trains__/graphics/effects/portal-activation.png",
   width = 192, height = 192, frame_count = 16, line_length = 4,
   animation_speed = 0.55, scale = 0.65, blend_mode = "additive"
 }})
@@ -215,7 +215,7 @@ data:extend({{
 data:extend({
   {
     type = "sound", name = "ipt-portal-transfer",
-    filename = "__interplanetary-trains__/sounds/portal-activation.ogg",
+    filename = "__interplanetery-trains__/sounds/portal-activation.ogg",
     volume = 0.7
   }
 })
