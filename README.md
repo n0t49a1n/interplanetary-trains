@@ -13,7 +13,7 @@ Connect both portal stops to their local electric grids. Each end spends one ful
 3. Add the train to a Cybersyn 2 train group with a single depot stop on its home surface.
 4. Provide straight arrival track with enough clear space for the entire train and an onward route to its destination. Departure and arrival portals may face different compass directions; the train rotates to match the arrival portal, including east-to-north transfers.
 
-IPT assigns surfaces with both connected portal roles to the Interplanetery Train Portals
+IPT assigns surfaces with both connected portal roles to the Interplanetary Trains
 topology. Leave the train group and stops on their default topology to use this automatic
 assignment. IPT routes cross-surface delivery legs and returns trains to their home surface.
 Use a depot name with a single reachable stop on the home surface.

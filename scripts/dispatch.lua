@@ -2,7 +2,7 @@ local Network = require("scripts.network")
 local Logging = require("scripts.logging")
 local Dispatch = {}
 local interface = "cybersyn2"
-local topology_name = "Interplanetery Train Portals"
+local topology_name = "Interplanetary Trains"
 local HOLD_TICKS = 4294967295
 
 local function transits()
@@ -19,6 +19,15 @@ local function topology_for(entity)
   local ipt = storage.ipt
   if entity and entity.valid and ipt and ipt.cs2_surfaces and ipt.cs2_surfaces[entity.surface.index] then
     return ipt.cs2_topology
+  end
+end
+
+local function vehicle_topology(vehicle_id, train)
+  if train and train.valid then return topology_for(stock_of(train)) end
+  -- During a cache transfer Cybersyn still holds the original train ID.
+  for _, lane in pairs(storage.ipt and storage.ipt.cache_lanes or {}) do
+    local transit = lane.job and lane.job.transit
+    if transit and transit.vehicle_id == vehicle_id then return topology_for(transit.target) end
   end
 end
 
@@ -164,7 +173,7 @@ remote.add_interface("cybersyn2-interplanetary-trains", {
   route = route_callback,
   veto = veto,
   node_topology = function(_, stop) return topology_for(stop) end,
-  vehicle_topology = function(_, train) return topology_for(stock_of(train)) end
+  vehicle_topology = vehicle_topology
 })
 
 function Dispatch.transit(id)
