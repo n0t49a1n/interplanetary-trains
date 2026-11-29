@@ -1,0 +1,17 @@
+# Local test dependencies and caches
+.test-deps/
+__pycache__/
+*.pyc
+
+# agent data
+AGENTS.md
+
+# Release packages; source is tracked in interplanetery-trains/
+/interplanetery-trains_*.zip
+
+# Isolated Factorio engine tests
+.test-engine/
+tests/
+
+# Artwork
+artwork/

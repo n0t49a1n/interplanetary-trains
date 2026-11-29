@@ -1,0 +1,507 @@
+---------------------------------------------------------------------------------------------------
+Version: 0.5.84
+Date: 28. 11. 2026
+  Changes:
+    - Add a Mod Portal thumbnail and update the mod summary.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.83
+Date: 28. 11. 2026
+  Features:
+    - Output each portal's charge percentage as the Portal power circuit signal.
+    - Fade the animated portal opening in proportion to its charge.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.82
+Date: 28. 11. 2026
+  Bugfixes:
+    - Queue the local departure portal before provider loading completes to avoid briefly targeting a remote requester.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.81
+Date: 28. 11. 2026
+  Changes:
+    - Transfer as soon as placement succeeds and play arrival rings after landing.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.80
+Date: 28. 11. 2026
+  Changes:
+    - Double the speed of the arrival rollout to shorten the departure wait.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.79
+Date: 28. 11. 2026
+  Changes:
+    - Include train coordinates, surfaces, station names, and pre-transfer wait reasons in diagnostics.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.78
+Date: 28. 11. 2026
+  Bugfixes:
+    - Keep arrival placement and rollout on the continuous straight track attached to the portal.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.77
+Date: 28. 11. 2026
+  Bugfixes:
+    - Roll the arrival silhouette forward from the portal to the landing position.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.76
+Date: 28. 11. 2026
+  Bugfixes:
+    - Start the arrival animation at the portal and land the entire train on its exit side.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.75
+Date: 28. 11. 2026
+  Changes:
+    - Animate the locomotive and wagons rolling out at arrival before placing the complete train.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.74
+Date: 28. 11. 2026
+  Changes:
+    - Show rolling stock fading into the departure portal in order, with matching rings following each carriage at arrival.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.73
+Date: 04. 11. 2026
+  Bugfixes:
+    - Restore the previous north and south portal appearance. Keep the deeper rim on east and west.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.72
+Date: 04. 11. 2026
+  Changes:
+    - Restore the expanding bubble rings during train jumps.
+    - Give the portal rims more depth and thickness.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.71
+Date: 04. 11. 2026
+  Changes:
+    - Double the jump animation speed, match the plume to the portal colours and keep its full width until the final quarter of the train.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.70
+Date: 04. 11. 2026
+  Changes:
+    - Send one continuous water surge from end to end in all four directions.
+    - Show the narrow east and west portal openings in front of the station arm.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.69
+Date: 04. 11. 2026
+  Changes:
+    - Replace the jump flash with a portal-coloured water surge that travels along the full train at departure and arrival.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.68
+Date: 04. 11. 2026
+  Changes:
+    - Add animated teal arrival and orange departure portals. East and west openings span the rails in profile, and the north opening sits beneath the station arm.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.67
+Date: 04. 11. 2026
+  Bugfixes:
+    - Check arrival clearance before copying any carriage so a jump cannot couple into a nearby train and break its delivery.
+    - Keep the departure order held while waiting for charge or an open arrival lane.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.66
+Date: 04. 11. 2026
+  Changes:
+    - Give IN and OUT stations separate artwork folders for independent editing.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.65
+Date: 04. 11. 2026
+  Bugfixes:
+    - Recover empty trains when Cybersyn drops a portal delivery and then locks the train. Use /ipt-recover for existing jams.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.64
+Date: 04. 11. 2026
+  Changes:
+    - Position the charge bar beneath the portal base according to the direction the station faces.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.63
+Date: 03. 11. 2026
+  Changes:
+    - In Space Exploration, Normal and Expensive portal research now requires Railway and Teleportation.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.62
+Date: 03. 11. 2026
+  Changes:
+    - In Space Age, Normal and Expensive portal research now requires Railway and Space platform thruster. Cheap unlocks after Railway.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.61
+Date: 03. 11. 2026
+  Bugfixes:
+    - Refresh existing portal power buffers on upgrade so they can charge to the selected difficulty. Repaired stops recharge from empty.
+  Changes:
+    - Remove the separate cheaper portal stations checkbox. Select Cheap, Normal or Expensive in the portal mode dropdown.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.60
+Date: 03. 11. 2026
+  Changes:
+    - Each stop stores one jump worth of energy: 100 MJ for Cheap, 300 MJ for Normal, or 1 GJ for Expensive. Cheap recharges in 5 seconds, and the other modes recharge in 10 seconds.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.59
+Date: 03. 11. 2026
+  Changes:
+    - Add Cheap, Normal and Expensive portal modes. Normal charges at 300 MW for 10 seconds per end. Expensive doubles portal ingredients and charges at 1 GW for 10 seconds. Cheap retains the 100 MW charge and railway recipe.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.58
+Date: 03. 11. 2026
+  Changes:
+    - Colour the portal charge bar from red through yellow to green as it fills.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.57
+Date: 03. 11. 2026
+  Changes:
+    - Replace the charge popup with a small charge bar beneath each portal stop.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.56
+Date: 03. 11. 2026
+  Bugfixes:
+    - Show the charge bar in the upper-left corner when hovering over or opening either portal stop.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.55
+Date: 03. 11. 2026
+  Changes:
+    - Show a live charge bar and stored energy when opening an IN or OUT portal stop.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.54
+Date: 03. 11. 2026
+  Changes:
+    - Both portal stops now draw up to 100 MW and each spend 100 MJ per jump. Trains wait for both stops to charge.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.53
+Date: 03. 11. 2026
+  Changes:
+    - Extend the teleport animation along the whole train at departure and arrival.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.52
+Date: 03. 11. 2026
+  Bugfixes:
+    - Leave deliveries with pickup and drop-off on the same planet under Cybersyn control.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.51
+Date: 03. 11. 2026
+  Changes:
+    - Show both planets in portal routing and transfer messages using arrows.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.50
+Date: 03. 11. 2026
+  Bugfixes:
+    - Leave same-planet Cybersyn delivery legs under Cybersyn control after portal arrival.
+    - Skip IPT schedule repairs and status messages for local deliveries.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.49
+Date: 03. 11. 2026
+  Changes:
+    - Use the standard [IPT] chat label for Cybersyn routing messages.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.48
+Date: 03. 11. 2026
+  Optimizations:
+    - Spread arrival placement searches across ticks and share the attempt budget between waiting trains.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.47
+Date: 03. 11. 2026
+  Changes:
+    - Set all portal train limits to one and warn when delivery station limits exceed available portal pairs.
+    - Hold portal-routed trains when their assigned destination disappears and retry after reassignment.
+    - Report repeated placement failures once per train until the reason changes.
+  Optimizations:
+    - Use indexed portal discovery, check preferred routes first and stagger blocked train retries.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.46
+Date: 03. 11. 2026
+  Bugfixes:
+    - Try other landing positions on the same arrival lane when the first position has no onward path.
+    - Identify the arrival portal in placement failures.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.45
+Date: 03. 11. 2026
+  Changes:
+    - Queue a local departure portal during unloading before a return to an off-planet depot.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.44
+Date: 03. 11. 2026
+  Bugfixes:
+    - Reroute managed trains with temporary departure orders left behind by removed portals.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.43
+Date: 03. 11. 2026
+  Changes:
+    - Accept Project Cybersyn versions above 2.1.0 for provider and requester departures.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.42
+Date: 03. 11. 2026
+  Bugfixes:
+    - Skip unreachable departure portals and retry other arrival lanes when the assigned stop is unreachable.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.41
+Date: 03. 11. 2026
+  Changes:
+    - Spread departures and arrivals across available portal stations on each planet.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.40
+Date: 03. 11. 2026
+  Bugfixes:
+    - Allow completed provider and requester departures to continue with Cybersyn 2.1.3.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.39
+Date: 03. 11. 2026
+  Changes:
+    - Make Space Exploration and Space Age optional alternatives for Cybersyn portal networks.
+    - Require quantum processors only when Space Exploration is enabled.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.38
+Date: 27. 10. 2026
+  Features:
+    - Rotate trains to match the arrival portal direction.
+    - Allow departure and arrival tracks to face different compass directions.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.37
+Date: 27. 10. 2026
+  Features:
+    - Carry seated players through portals in locomotives and wagons.
+  Bugfixes:
+    - Recognize character occupants and preserve their carriage seats across planets.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.36
+Date: 27. 10. 2026
+  Changes:
+    - Resize the research icon to 256 by 256.
+    - Add an optional startup setting for normal train-stop crafting costs and portal research after Railway.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.35
+Date: 27. 10. 2026
+  Changes:
+    - Add a dedicated research icon featuring a locomotive and orange and teal portals.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.34
+Date: 27. 10. 2026
+  Changes:
+    - Remove arrow badges from portal stations and icons.
+    - Remove unused portal images from the download.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.33
+Date: 26. 10. 2026
+  Bugfixes:
+    - Fix an upgrade crash when updating train schedules after portal renaming.
+  Optimizations:
+    - Check transfer locks and cooldowns before doing additional work.
+    - Share capacity cleanup and remove repeated network scans during routing.
+    - Spread fleet repairs across six batches and streamline surface connection updates.
+  Changes:
+    - Use settings for diagnostic output and remove the old debug command.
+    - Strengthen station colours and add IN/OUT arrow badges above the stations.
+    - Include maintenance, transfer and output timings in Debug file logging.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.32
+Date: 26. 10. 2026
+  Changes:
+    - Add large teal IN and orange OUT corner badges to the standard train-stop icons.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.31
+Date: 26. 10. 2026
+  Changes:
+    - Each portal now costs 50 processing units, 5 quantum processors and 1 train stop.
+    - Shorten portal station names to IN (id) and OUT (id).
+    - Default portal train limits to 1 and update existing unlimited portals on upgrade.
+  Bugfixes:
+    - Update existing train schedules when portal station names change.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.30
+Date: 26. 10. 2026
+  Features:
+    - Add startup file logging levels and separate per-player chat message levels.
+  Changes:
+    - Restore standard Factorio train-stop icons for both portals.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.29
+Date: 26. 10. 2026
+  Features:
+    - Select departure and arrival portals using station train limits.
+    - Count arriving trains until all their carriages clear the arrival area.
+    - Wait and retry automatically when all arrival portals are full.
+  Bugfixes:
+    - Try another arrival portal when the selected arrival track is occupied.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.28
+Date: 26. 10. 2026
+  Changes:
+    - Enable Cybersyn train-ID transfer permanently and remove its toggle from mod settings.
+    - Use generic source and destination descriptions throughout the mod documentation.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.27
+Date: 26. 10. 2026
+  Changes:
+    - Tint departure stations orange and arrival stations teal to match their portal colours.
+    - Apply station colours to newly built and existing portals.
+    - Simplify the changelog to focus on features and fixes.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.26
+Date: 26. 10. 2026
+  Changes:
+    - Describe the mod as a plugin for Cybersyn enabling interplanetary train teleportation.
+  Bugfixes:
+    - Fix changelog formatting for the in-game changelog viewer.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.25
+Date: 26. 10. 2026
+  Effects:
+    - Anchor transfer activation at the portal's actual connected rail
+      rather than the off-track train-stop entity position.
+    - Shorten the activation animation.
+  Sound:
+    - Replace the 1.2-second activation sound with a newly synthesized
+      0.42-second rising sci-fi teleport chirp.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.17
+Date: 26. 10. 2026
+  Effects:
+    - Add short blue energy-ring animation at successful OUT/IN portal transfers.
+    - Add a custom localised portal transfer sound at both source and destination.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.15
+Date: 25. 10. 2026
+  Hotfix:
+    - Fix Factorio crash in Cybersyn status-change event handler:
+      'print_settings': table expected, got number (dispatch.lua:470).
+    - Icon-only text formatter now returns exactly one value instead of
+      passing string.gsub's replacement count as game.print's second argument.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.14
+Date: 25. 10. 2026
+  Changes:
+    - Removed legacy ipt-portal completely: prototype, item, recipe,
+      technology unlock, locale entries, portal registry and routing support.
+    - No legacy migration or conversion to OUT/IN portals.
+    - Rebuild IPT-owned Cybersyn surface links from the new portals only.
+    - New setups now use dedicated Departure (OUT) and Arrival (IN) only.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.13
+Date: 25. 10. 2026
+  Fixes:
+    - Match train placement to the departure/arrival portals' connected rails,
+      rather than assuming their train-stop entity offsets are identical.
+    - Search available whole-train positions along straight arrival rails
+      (up to 48 tiles either side of the rail anchor) with deterministic ordering.
+    - Add destination-placement offset and attempt counts to verbose diagnostics.
+    - Add a five-second retry cooldown after failed transfers to limit chat spam.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.12
+Date: 25. 10. 2026
+  Features:
+    - Separate Departure Portal (OUT) and Arrival Portal (IN) entities, items and recipes.
+    - Different orange/teal item icons and map colors for each role.
+    - Cybersyn requires a valid two-way set of portal roles on each connected surface.
+  Fixes:
+    - Return destinations use the Cybersyn depot_id assigned to that train,
+      never a depot chosen by station-name matches or proximity.
+    - IPT chat/debug prints show item and signal icons only, not clickable item links.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.11
+Date: 25. 10. 2026
+  Features:
+    - Follow live Cybersyn return destination after unloading, including renamed or changed registered depots.
+    - Support cross-surface refueler routing when Cybersyn requests refueling (status 7).
+    - Add guarded requester 4->5 departure handoff when unloading is finished but no cross-surface path exists.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.10
+Date: 25. 10. 2026
+  Fixes:
+    - Removed the arbitrary 12-tile portal distance filter and farther-portal retry.
+    - Added a guarded Cybersyn 2.1.2 provider-departure handoff for completed cargo deliveries stuck at a nearby portal.
+    - Releases provider reservations, clears loading outputs/filters and advances to requester stage before attempting the cross-surface transfer.
+    - Stops with a diagnostic rather than moving the train if the loading order or cargo is incomplete.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.9
+Date: 25. 10. 2026
+  Bugfixes:
+    - Avoided selecting an IPT departure portal immediately beside a Cybersyn provider when a farther portal is available. Cybersyn 2.1.2 requires a departure path greater than four rail tiles to recognise leaving the provider.
+    - Added a one-time alternate-portal retry for loaded trains that reach a portal while Cybersyn is still at provider stage.
+  Diagnostics:
+    - Record Cybersyn stuck_departure and alternate-portal retry in diagnostic output.
+    - Explain when no suitable farther portal is available.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.8
+Date: 25. 10. 2026
+  Changes:
+    - Replaced IPT-generated temporary portal stops' 1-second inactivity wait with a 1-tick time wait.
+    - Expanded verbose logs when Cybersyn has not advanced to the stage needed for a portal transfer.
+    - Added changelog.txt to release package.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.7
+Date: 25. 10. 2026
+  Bugfixes:
+    - Added 1-tick rail approach waypoints to help Cybersyn detect L/U arrivals after cross-surface transfers.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.6
+Date: 25. 10. 2026
+  Features:
+    - Added detailed verbose debugging for train-ID migration, Cybersyn status and route decisions.
+
+---------------------------------------------------------------------------------------------------
+Version: 0.5.5
+Date: 25. 10. 2026
+  Bugfixes:
+    - Added detection for loaded trains on the provider surface targeting a cross-surface requester while Cybersyn still reports provider status.
