@@ -1,4 +1,4 @@
-# Interplanetery Trains
+# Cybersyn2 Interplanetary Trains Plugin
 
 Requires Factorio 2.1.12 or later, Space Exploration, and Cybersyn 2 version 0.6.1 or later.
 

@@ -76,7 +76,7 @@ script.on_nth_tick(600, function()
   Dispatch.sync()
 end)
 
-commands.add_command("ipt-status", "Show Interplanetery Trains status.", function(e)
+commands.add_command("ipt-status", "Show Cybersyn2 Interplanetary Trains Plugin status.", function(e)
   Network.refresh()
   local status = Transport.status()
   message(e, "[IPT] Registered portals: " .. Network.count())

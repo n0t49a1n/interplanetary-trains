@@ -1,11 +1,9 @@
 {
-  "name": "interplanetery-trains",
+  "name": "cybersyn2-interplanetary-trains-plugin",
   "version": "0.6.0",
-  "title": "Interplanetery Trains",
+  "title": "Cybersyn2 Interplanetary Trains Plugin",
   "author": "n0t49a1n",
   "factorio_version": "2.1",
-  "contact": "https://mods.factorio.com/mod/interplanetery-trains",
-  "homepage": "https://mods.factorio.com/mod/interplanetery-trains",
   "dependencies": [
     "base >= 2.1.12",
     "cybersyn2 >= 0.6.1",

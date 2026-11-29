@@ -6,8 +6,9 @@ __pycache__/
 # agent data
 AGENTS.md
 
-# Release packages; source is tracked in interplanetery-trains/
+# Release packages
 /interplanetery-trains_*.zip
+/cybersyn2-interplanetary-trains-plugin_*.zip
 
 # Local tests and generated output
 .test-engine/
